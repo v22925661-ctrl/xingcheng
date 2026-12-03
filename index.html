@@ -37,6 +37,12 @@ h1 small{display:block;font:400 13px/1.4 -apple-system,'PingFang TC',sans-serif;
 .gl{background:var(--gl);border:.5px solid var(--bd);border-radius:22px;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
 .sec{font-size:13px;color:var(--mu);margin:22px 4px 8px}
 .card{display:flex;gap:14px;align-items:center;padding:12px;margin-bottom:10px;cursor:pointer}
+.swr{position:relative;margin-bottom:10px}
+.swr>.card{position:relative;z-index:1;margin-bottom:0;touch-action:pan-y;transition:transform .22s ease;background:var(--gl);will-change:transform}
+.swr.drag>.card{transition:none}
+.swdel{position:absolute;right:0;top:0;bottom:0;width:96px;border:0;border-radius:22px;background:#e5484d;color:#fff;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:0;transition:opacity .15s}
+.swr.drag>.swdel,.swr.open>.swdel{opacity:1}
+@media (prefers-reduced-motion:reduce){.swr>.card{transition:none}}
 .dt{width:60px;height:64px;flex:none;border-radius:16px;background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .dt b{font:600 26px/1 var(--hf)}.dt span{font-size:11px;margin-top:3px}
 .dt.soft{background:var(--tile);color:var(--tx)}
@@ -297,12 +303,13 @@ function relI(e){const t=todayS(),end=e.endDate||e.date;if(e.endDate&&e.date<=t&
 const dlabel=s=>{const d=pd(s);return `${d.getMonth()+1}/${d.getDate()} 週${WD[d.getDay()]}`};
 function rel(s){const n=dayDiff(s);return n===0?'今天':n===1?'明天':n===2?'後天':n>0?`還有 ${n} 天`:`${-n} 天前`}
 function card(e,soft){const d=okD(e.date)?pd(e.date):null;const me=e.kind==='personal';const u=mapUrl(e);const n=d?dayDiff(e.date):99;const ed=okD(e.endDate)?pd(e.endDate):null;const rl=d?relI(e):'';
-  return `<div class="card gl" data-open="${esc(e.id)}|${esc(e.status==='pending'?'':e.date||'')}">
+  const key=`${esc(e.id)}|${esc(e.status==='pending'?'':e.date||'')}`;
+  return `<div class="swr"><button class="swdel" data-swdel="${key}" aria-label="刪除">${ic('trash',20)}<span>刪除</span></button><div class="card gl" data-open="${key}">
   <div class="dt ${soft?'soft':me?'me':''}">${d?`<b>${d.getDate()}</b><span>${ed?`→ ${ed.getMonth()+1}/${ed.getDate()}`:`${d.getMonth()+1}月 週${WD[d.getDay()]}`}</span>`:`<b>?</b><span>待定</span>`}</div>
   <div class="info"><div class="ttl">${esc(e.title||'行程')}</div>
   <div class="meta">${REP[e.repeat]?REP[e.repeat]+' · ':''}${me?'個人 · ':''}${ic('clock',14)}${esc(tm(e))}${e.people?` · ${ic('users',14)}${esc(e.people)}`:''}</div>
-  ${e.place?`<div>${u?`<a class="plk" href="${esc(u)}" target="_blank" rel="noopener">${ic('pin',14)}${esc(e.place)}</a>`:`<span class="meta">${ic('pin',14)}${esc(e.place)}</span>`}</div>`:''}</div>
-  <div class="side">${d?`<span class="chip ${(n>=0&&n<=3)||rl==='進行中'?'hot':''}">${rl}</span>`:''}${e.photos&&e.photos[0]?`<img class="thumb" src="${blob(e.photos[0])}" alt="">`:`<span class="cico">${ic(catIcon(e),20)}</span>`}</div></div>`}
+  ${e.place||u?`<div>${u?`<a class="plk" href="${esc(u)}" target="_blank" rel="noopener">${ic('pin',14)}${esc(e.place||'在地圖上查看')}</a>`:`<span class="meta">${ic('pin',14)}${esc(e.place)}</span>`}</div>`:''}</div>
+  <div class="side">${d?`<span class="chip ${(n>=0&&n<=3)||rl==='進行中'?'hot':''}">${rl}</span>`:''}${e.photos&&e.photos[0]?`<img class="thumb" src="${blob(e.photos[0])}" alt="">`:`<span class="cico">${ic(catIcon(e),20)}</span>`}</div></div></div>`}
 function backupDue(){if(S.events.length<3)return 0;const lb=S.lastBackup||0;const d=lb?Math.floor((Date.now()-lb)/864e5):-1;return d===-1||d>=30?(d===-1?-1:d):0}
 function head(t,sub){const bd=S.view==='list'?backupDue():0;return `<h1>${t}${sub?`<small>${sub}</small>`:''}</h1>${S.mode==='broken'?`<div class="gl banner">這支手機沒辦法存資料，請確認不是在無痕模式，並從主畫面圖示打開。</div>`:''}${bd?`<div class="gl banner row" style="justify-content:space-between;gap:10px"><span>${bd===-1?'還沒備份過。資料只存在這支手機，建議備份一份。':`已經 ${bd} 天沒備份了。`}</span><button class="btn sm" data-act="backup">備份</button></div>`:''}`}
 function vList(){const t=todayS();
@@ -332,7 +339,7 @@ function vMonth(){const[y,m]=S.ym;const first=new Date(y,m,1);const start=new Da
 function vPending(){const l=pending();let h=head('還在喬',l.length?'點候選日期就能定下來':'');
   if(!l.length)return h+`<div class="gl empty"><b>沒有待定的行程</b>新增時選「還在喬」，可以先記下幾個候選日期</div>`;
   l.forEach(e=>{h+=`<div class="gl pane" data-open="${esc(e.id)}" style="cursor:pointer"><div class="ttl">${esc(e.title||'行程')}</div>
-  ${e.people?`<div class="meta">${ic('users',14)}${esc(e.people)}</div>`:''}${e.place?`<div class="meta">${ic('pin',14)}${esc(e.place)}</div>`:''}
+  ${e.people?`<div class="meta">${ic('users',14)}${esc(e.people)}</div>`:''}${e.place||e.placeUrl?`<div class="meta">${ic('pin',14)}${esc(e.place||'地圖連結')}</div>`:''}
   <div class="cands">${(e.cands||[]).filter(okD).map(c=>{const d=pd(c);const cf=instances(c,c);return `<span class="cand">${d.getMonth()+1}/${d.getDate()} 週${WD[d.getDay()]}${cf.length?` <span style="color:var(--warn)">已有約</span>`:''}<button class="btn sm pri" data-fix="${esc(e.id)}|${c}">定這天</button></span>`}).join('')||`<span class="meta">還沒有候選日期</span>`}</div></div>`});return h}
 function vPrefs(){const s=S.settings;
   const skinBtns=(list,key)=>`<div class="skins">${list.map(x=>`<button class="sk ${s[key]===x.k?'on':''}" data-skin="${key}|${x.k}" style="--a:${x.a}"><i style="background:${x.b}"></i><span>${x.n}</span></button>`).join('')}</div>`;
@@ -355,7 +362,27 @@ function go(v){S.view=v;S.focusQ=false;if(location.hash!=='#'+v){try{history.rep
 const HASH=['list','month','pending','prefs'];
 function fromHash(){const h=location.hash.slice(1);S.view=HASH.includes(h)?h:'list';render()}
 addEventListener('hashchange',fromHash);
+/* ---------- swipe to delete ---------- */
+let sw=null,swOpen=null,swSuppress=0;
+function closeSwipe(){if(swOpen){swOpen.classList.remove('open');swOpen.querySelector('.card').style.transform='';swOpen=null}}
+document.addEventListener('pointerdown',ev=>{const c=ev.target.closest('.swr>.card');if(!c||ev.button>0)return;const w=c.parentNode;sw={w,c,x:ev.clientX,y:ev.clientY,base:w===swOpen?-96:0,mode:null,tx:0}},{passive:true});
+document.addEventListener('pointermove',ev=>{if(!sw)return;const dx=ev.clientX-sw.x,dy=ev.clientY-sw.y;
+  if(!sw.mode){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2){sw.mode='h';if(swOpen&&swOpen!==sw.w)closeSwipe();sw.w.classList.add('drag')}else if(Math.abs(dy)>8){sw=null;return}}
+  if(sw.mode==='h'){sw.tx=Math.max(-140,Math.min(0,sw.base+dx));sw.c.style.transform=`translateX(${sw.tx}px)`}},{passive:true});
+const swEnd=()=>{if(!sw)return;const s0=sw;sw=null;if(s0.mode!=='h')return;s0.w.classList.remove('drag');swSuppress=Date.now()+350;
+  if(s0.tx<-48){s0.c.style.transform='translateX(-96px)';s0.w.classList.add('open');swOpen=s0.w}else{s0.c.style.transform='';s0.w.classList.remove('open');if(swOpen===s0.w)swOpen=null}};
+document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+async function delAll(ee){const copy=JSON.parse(JSON.stringify(ee));try{await delEv(ee.id)}catch(err){toast('刪除失敗');return}
+  undoToast(`已刪除「${ee.title||'行程'}」${REP[ee.repeat]?'整個系列':''}`,()=>saveEv(copy),()=>(copy.photos||[]).forEach(p=>assets&&assets.delete(p).catch(()=>{})))}
+async function delOne(ee,at){const orig=JSON.parse(JSON.stringify(ee));try{await saveEv({...ee,exdates:[...new Set([...(ee.exdates||[]),at])]})}catch(err){toast('刪除失敗');return}undoToast(`已刪除 ${dlabel(at)} 這次`,()=>saveEv(orig))}
+function quickDelete(id,at){const ee=S.events.find(x=>x.id===id);if(!ee)return;closeSwipe();
+  if(REP[ee.repeat]&&ee.status!=='pending'&&okD(at)){sheet(`<div class="hd"><b>刪除重複行程</b><button class="xb" data-x aria-label="關閉">${ic('x')}</button></div><div class="hint" style="margin:4px 0 12px">「${esc(ee.title||'行程')}」是${REP[ee.repeat]}重複的行程（這次是 ${dlabel(at)}），要刪除哪些？</div><div class="row"><button class="btn dan" style="flex:1" data-one>只刪這次</button><button class="btn dan" style="flex:1" data-all>刪除整個系列</button></div>`);
+    const L=$('#layer');L.querySelector('[data-x]').onclick=close;L.querySelector('[data-one]').onclick=()=>{close();delOne(ee,at)};L.querySelector('[data-all]').onclick=()=>{close();delAll(ee)}}
+  else delAll(ee)}
 document.addEventListener('click',async ev=>{const t=ev.target;if(Date.now()<blockUntil&&!t.closest('#layer')){ev.preventDefault();return}
+  const sd=t.closest('[data-swdel]');if(sd){const[id,at]=sd.dataset.swdel.split('|');return quickDelete(id,at)}
+  if(Date.now()<swSuppress){ev.preventDefault();return}
+  if(swOpen&&!t.closest('#layer')){closeSwipe();ev.preventDefault();return}
   if(t.closest('a'))return;
   const b=t.closest('[data-go],[data-open],[data-day],[data-mon],[data-add],[data-fix],[data-skin],[data-act]');if(!b||b.closest('#layer'))return;
   if(b.dataset.fix){ev.stopPropagation();const[id,c]=b.dataset.fix.split('|');const e=S.events.find(x=>x.id===id);if(e){await saveEv({...e,status:'confirmed',date:c,cands:[]});toast('已定在 '+c.slice(5).replace('-','/'))}return}
@@ -397,7 +424,7 @@ function openDetail(id,at){const e=S.events.find(x=>x.id===id);if(!e)return;cons
   ${REP[ee.repeat]&&ee.status!=='pending'?`<div class="meta" style="font-size:15px;margin-top:4px">${ic('refresh',16)}${REP[ee.repeat]}重複${okD(ee.until)?`，到 ${ee.until.replace(/-/g,'/')}`:''}（從 ${ee.date.replace(/-/g,'/')} 開始）</div>`:''}
   <div class="meta" style="font-size:15px;margin-top:4px">${ic('clock',16)}${esc(tm(ee))}</div>
   ${ee.people?`<div class="meta" style="font-size:15px;margin-top:4px">${ic('users',16)}${esc(ee.people)}</div>`:''}
-  ${ee.place?`<div style="margin-top:4px">${u?`<a class="plk" style="font-size:15px" href="${esc(u)}" target="_blank" rel="noopener">${ic('pin',16)}${esc(ee.place)}（開 Google Maps）</a>`:`<span class="meta">${ic('pin',16)}${esc(ee.place)}</span>`}</div>`:''}
+  ${(()=>{const uu=mapUrl(ee);return ee.place||uu?`<div style="margin-top:4px">${uu?`<a class="plk" style="font-size:15px" href="${esc(uu)}" target="_blank" rel="noopener">${ic('pin',16)}${esc(ee.place||'地點')}（開 Google Maps）</a>`:`<span class="meta">${ic('pin',16)}${esc(ee.place)}</span>`}</div>`:''})()}
   ${ee.note?`<div class="gl" style="padding:10px 12px;margin-top:12px;white-space:pre-wrap;font-size:15px">${esc(ee.note)}</div>`:''}
   <span class="lbl">照片</span><div class="ph">${(ee.photos||[]).map(p=>`<img src="${blob(p)}" data-view="${esc(p)}" alt="行程照片">`).join('')}${assets?`<label>${ic('photo',20)}加照片<input type="file" accept="image/*" multiple id="addph"></label>`:''}</div>
   <div class="row" style="margin-top:20px"><button class="btn" style="flex:1" data-edit>${ic('edit',16)}編輯</button><button class="btn" style="flex:1" data-copy>${ic('copy',16)}複製</button><button class="btn dan" data-del>${ic('trash',16)}刪除</button></div>`);
@@ -455,6 +482,7 @@ function openForm(id,date,src,opt){opt=opt||{};const e=id?S.events.find(x=>x.id=
   ${assets?`<span class="lbl">照片</span><div class="ph" id="fph"></div>`:''}
   <div id="warn"></div><div id="ferr" class="err"></div>
   <button class="btn pri" id="save" style="width:100%;margin-top:16px;min-height:50px">${ic('check',18)}存起來</button>
+  ${e?`<button class="btn dan" id="fdel" style="width:100%;margin-top:10px">${ic('trash',16)}${REP[e.repeat]?'刪除整個重複行程':'刪除這個行程'}</button>`:''}
   <datalist id="dl_p">${ppl.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="dl_l">${plc.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`);
   const L=$('#layer');L.querySelector('[data-x]').onclick=close;
   ['title','people','place','placeUrl','note'].forEach(k=>{const el=$('#f_'+k);el.value=F[k];el.oninput=()=>{F[k]=el.value;F.touched.add(k);$('#ferr').textContent='';drawNeed()}});
@@ -462,7 +490,8 @@ function openForm(id,date,src,opt){opt=opt||{};const e=id?S.events.find(x=>x.id=
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{F.status=b.dataset.st;if(F.status==='pending'&&!F.cands.length&&F.date)F.cands=[F.date];if(F.status==='confirmed'&&!F.date&&F.cands[0])F.date=F.cands[0];drawWhen()});
   const raw=$('#raw');if(raw){raw.oninput=()=>{clearTimeout(parseT);parseT=setTimeout(()=>applyParse(parse(raw.value)),200)};setTimeout(()=>raw.focus(),80)}
   const mic=$('#mic');if(mic)mic.onclick=toggleMic;
-  $('#save').onclick=submit;drawWhen();drawPh();drawIcp()}
+  $('#save').onclick=submit;
+  const fd=$('#fdel');if(fd)fd.onclick=function(){if(!this.dataset.sure){this.dataset.sure=1;this.innerHTML=ic('trash',16)+'再按一次確定刪除';return}const ee=S.events.find(x=>x.id===id);close();if(ee)delAll(ee)};drawWhen();drawPh();drawIcp()}
 const ICONS=['home','food','cup','wine','film','music','med','cut','work','doc','gift','mount','ball','plane','bag','art','users','cal'];
 function drawIcp(){const b=$('#icp');if(!b)return;b.innerHTML=`<button type="button" data-ic="" class="${F.icon?'':'on'}">自動</button>`+ICONS.map(k=>`<button type="button" data-ic="${k}" class="${F.icon===k?'on':''}" aria-label="${k}">${ic(k,20)}</button>`).join('');
   b.querySelectorAll('[data-ic]').forEach(x=>x.onclick=()=>{F.icon=x.dataset.ic;drawIcp()})}
@@ -486,12 +515,13 @@ function drawWhen(){drawKind();$('#layer').querySelectorAll('[data-st]').forEach
 function drawNeed(){const box=$('#need');if(!box)return;const raw=$('#raw');const typed=!!(raw&&raw.value.trim())||!!F.id||!!F.copy||!!F.detach;
   const dateOk=F.status==='confirmed'?okD(F.date):F.cands.some(okD);
   const miss=[],opt=[];if(!dateOk&&F.status==='confirmed')miss.push(['date','日期','例如 12/18、下週五、明天']);
-  if(!F.title.trim())opt.push(['title','事項']);if(!F.time&&!F.allDay)opt.push(['time','時間']);if(!F.people.trim()&&F.kind!=='personal')opt.push(['people','對象']);if(!F.place.trim())opt.push(['place','地點']);
+  if(!F.title.trim())opt.push(['title','事項']);if(!F.time&&!F.allDay)opt.push(['time','時間']);if(!F.people.trim()&&F.kind!=='personal')opt.push(['people','對象']);if(!F.place.trim()&&!/^https:\/\//.test(F.placeUrl.trim()))opt.push(['place','地點']);
   document.querySelectorAll('#layer .need').forEach(el=>el.classList.remove('need'));
   if(!typed){box.innerHTML='';return}
   miss.forEach(([k])=>{const el=$('#f_'+k);if(el)el.classList.add('need')});
   let h='';if(miss.length)h+=`<div class="warn">還需要<b>日期</b>：看不出是哪一天，可以在貼上的內容補一句（${miss[0][2]}），或直接在下面選日期。</div>`;
   if(opt.length)h+=`<div class="hint" style="margin-top:8px">還沒填：${opt.map(o=>o[1]).join('、')}（可以之後再補）</div>`;
+  if(!F.place.trim()&&/^https:\/\//.test(F.placeUrl.trim()))h+=`<div class="hint" style="margin-top:8px">已抓到 Google Maps 連結。短網址看不出店名，想顯示店名可以在「地點」補上，不補也能直接點開地圖。</div>`;
   if(!miss.length&&!opt.length)h+=`<div class="hint" style="margin-top:8px;color:var(--acc)">${ic('check',14)} 都辨識好了，確認沒錯就可以存</div>`;
   box.innerHTML=h}
 function drawWarn(){drawNeed();const ranges=F.status==='confirmed'?(okD(F.date)?[[F.date,okD(F.endDate)&&F.endDate>F.date?F.endDate:F.date]]:[]):F.cands.filter(okD).map(c=>[c,c]);const hits=[],seen=new Set();
