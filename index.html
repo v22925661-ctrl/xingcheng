@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="行程">
+<meta name="theme-color" content="#050d07">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>行程</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 10%,#1f6b3a 0,transparent 45%),radial-gradient(circle at 10% 70%,#0f4a26 0,transparent 50%),#050d07;color:#eef6ef;font:16px/1.55 -apple-system,'PingFang TC',sans-serif;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 30px)}
+h1{font-size:28px;margin:0 0 4px}
+.sub{color:rgba(238,246,239,.6);font-size:14px;margin-bottom:18px}
+.card{background:rgba(8,22,12,.6);border:.5px solid rgba(90,255,120,.22);border-radius:20px;padding:14px 16px;margin-bottom:12px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.row{display:flex;align-items:center;gap:12px}
+.st{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;background:rgba(255,255,255,.08)}
+.ok .st{background:#2fe04a;color:#032109}
+.bad .st{background:#ffcf5c;color:#3a2a00}
+b{font-size:16px}
+.d{font-size:14px;color:rgba(238,246,239,.65);margin-top:6px}
+button{font:inherit;min-height:46px;border-radius:14px;border:0;background:#2fe04a;color:#032109;font-weight:600;padding:0 18px;margin-top:10px}
+.big{font-size:34px;font-weight:700;margin:6px 0 0}
+</style>
+</head>
+<body>
+<h1>行程 App 測試</h1>
+<div class="sub">這頁只用來確認你的 iPhone 能不能把它當 App 用。三項都打勾就可以搬完整版。</div>
+
+<div class="card" id="c1"><div class="row"><div class="st" id="s1">…</div><b>1. 全螢幕 App 模式</b></div><div class="d" id="d1"></div></div>
+<div class="card" id="c2"><div class="row"><div class="st" id="s2">…</div><b>2. 沒網路也能開</b></div><div class="d" id="d2"></div></div>
+<div class="card" id="c3"><div class="row"><div class="st" id="s3">…</div><b>3. 資料會保留</b></div><div class="d" id="d3"></div>
+  <div class="big" id="cnt">–</div><div class="d" id="last"></div>
+  <button id="add">存一筆（+1）</button></div>
+
+<div class="sub" id="info"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const set=(n,ok,txt)=>{$('c'+n).className='card '+(ok===true?'ok':ok===false?'bad':'');$('s'+n).textContent=ok===true?'✓':ok===false?'!':'…';$('d'+n).textContent=txt};
+
+const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+set(1,standalone,standalone?'目前是從主畫面圖示打開的全螢幕模式，沒有網址列。':'目前在 Safari 裡。請按「分享」→「加入主畫面」，再從主畫面的圖示打開這頁。');
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+    const off=!navigator.onLine;
+    set(2,true,off?'現在沒有網路，但還是打開了，離線功能正常。':'已經可以離線使用。測試方式：開飛航模式，把這個 App 從背景完全關掉，再從主畫面打開，能看到這頁就是成功。');
+  }).catch(e=>set(2,false,'離線功能設定失敗：'+e.message));
+}else set(2,false,'這個瀏覽器不支援離線功能。');
+
+const DB='test-db';let db;
+const req=indexedDB.open(DB,1);
+req.onupgradeneeded=()=>req.result.createObjectStore('kv');
+req.onsuccess=()=>{db=req.result;load()};
+req.onerror=()=>set(3,false,'無法存資料：'+(req.error&&req.error.message));
+function load(){const r=db.transaction('kv').objectStore('kv').get('n');r.onsuccess=()=>{const v=r.result||{n:0,t:null};$('cnt').textContent=v.n+' 筆';$('last').textContent=v.t?'上次存的時間：'+new Date(v.t).toLocaleString('zh-TW'):'還沒存過';
+  set(3,v.n>0?true:null,v.n>0?'資料有留著。完全關掉 App 再打開，數字一樣就是成功。':'按下面的按鈕存一筆，接著把 App 完全關掉再打開，看數字還在不在。')}}
+$('add').onclick=()=>{if(!db)return;const st=db.transaction('kv','readwrite').objectStore('kv');const g=st.get('n');g.onsuccess=()=>{const v=g.result||{n:0};st.put({n:v.n+1,t:Date.now()},'n')};st.transaction.oncomplete=load};
+
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(p=>{$('info').textContent='系統長期保存：'+(p?'已允許':'未明確允許（主畫面 App 一般不受影響）')});
+}
+</script>
+</body>
+</html>
