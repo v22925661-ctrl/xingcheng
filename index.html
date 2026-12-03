@@ -64,6 +64,12 @@ a.plk{color:var(--acc);text-decoration:none;display:inline-flex;align-items:cent
 .search input{flex:1;background:none;border:0;color:var(--tx);font-size:16px;outline:none;height:100%}
 input,textarea,select{font:inherit;font-size:16px;color:var(--tx);background:var(--tile);border:.5px solid var(--bd);border-radius:12px;padding:10px 12px;width:100%;outline:none}
 input:focus,textarea:focus{border-color:var(--acc)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;height:46px;line-height:24px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{opacity:.6}
+input:not([type=date]):not([type=time]):not([type=file]),select{height:46px}
+select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.two>div{min-width:0}
 input::placeholder,textarea::placeholder{color:var(--mu)}
 textarea{resize:vertical;min-height:96px;line-height:1.5}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -89,6 +95,10 @@ nav.gl{background:var(--base);background:color-mix(in srgb,var(--base) 88%,trans
 .seg button{border:0;background:none;min-height:38px;border-radius:10px;color:var(--mu);font-size:14px}
 .seg button.on{background:var(--acc);color:var(--on);font-weight:600}
 .warn{margin-top:10px;padding:10px 12px;border-radius:12px;border:.5px solid var(--warn);color:var(--warn);font-size:14px}
+.lblr{display:flex;justify-content:space-between;align-items:center}
+.adb{font-size:12px;padding:0 10px;border-radius:99px;border:.5px solid var(--bd);background:var(--tile);color:var(--mu);margin:8px 2px 3px;min-height:28px}
+.adb.on{background:var(--acc);color:var(--on);border-color:transparent;font-weight:600}
+.adbox{height:46px;border-radius:12px;background:var(--tile);border:.5px solid var(--bd);display:flex;align-items:center;padding:0 12px}
 .need{border-color:var(--warn)!important}
 .err{color:#ff7a7a;font-size:13px;margin-top:6px}
 .hint{font-size:12px;color:var(--mu);margin:6px 2px 0}
@@ -167,9 +177,9 @@ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 
 work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
 doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
 cut:'<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 19M8.5 15.5L20 5"/>',
-art:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15" cy="9" r="1.5"/>'};
+home:'<path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/>',art:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15" cy="9" r="1.5"/>'};
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
-const CAT=[[/看診|看醫生|醫院|診所|健檢|健康檢查|檢查|體檢|牙醫|洗牙|回診|複診|疫苗|打針|拿藥|復健/,'med'],[/剪頭髮|剪髮|理髮|美髮|燙髮|染髮|美甲|按摩|做臉/,'cut'],[/開會|會議|面試|出差|簽約|上課|考試|加班|值班|交件|課/,'work'],[/繳費|繳稅|報稅|銀行|郵局|戶政|監理|區公所|辦事|保險|護照|簽證|繳/,'doc'],[/生日|慶生|派對|party|婚禮|喜酒|訂婚|彌月|歡送/i,'gift'],[/電影|看片|影城|威秀|IMAX|秀泰|國賓/i,'film'],[/唱歌|KTV|好樂迪|錢櫃|演唱會|音樂|livehouse|演奏|聽團/i,'music'],[/看展|展覽|博物館|美術館|藝術|市集/,'art'],[/爬山|登山|健行|露營|步道|郊山/,'mount'],[/打球|籃球|羽球|網球|桌球|棒球|足球|健身|跑步|游泳|瑜珈|運動|騎車|單車|保齡球|攀岩|高爾夫/,'ball'],[/旅行|旅遊|出國|機場|飛機|出遊|度假|高鐵|火車|搭車/,'plane'],[/逛街|購物|百貨|outlet|買|好市多|IKEA/i,'bag'],[/咖啡|下午茶|喝茶|茶|cafe|甜點|蛋糕/i,'cup'],[/喝酒|酒吧|啤酒|調酒|居酒屋|bar|餐酒|小酌|續攤/i,'wine'],[/吃|飯|餐|火鍋|燒肉|烤肉|拉麵|壽司|牛排|吃到飽|尾牙|春酒|宵夜|麻辣|熱炒|小吃|披薩|漢堡|鍋|食|廳|館|dinner|lunch/i,'food']];
+const CAT=[[/回(?:家|老家|娘家|婆家|南部|北部|中部|東部|鄉下|台北|臺北|新北|台中|臺中|台南|臺南|高雄|新竹|桃園|嘉義|彰化|宜蘭|花蓮|台東|臺東|屏東|基隆|苗栗|雲林|南投|澎湖|金門|馬祖)/,'home'],[/看診|看醫生|醫院|診所|健檢|健康檢查|檢查|體檢|牙醫|洗牙|回診|複診|疫苗|打針|拿藥|復健/,'med'],[/剪頭髮|剪髮|理髮|美髮|燙髮|染髮|美甲|按摩|做臉/,'cut'],[/開會|會議|面試|出差|簽約|上課|考試|加班|值班|交件|課/,'work'],[/繳費|繳稅|報稅|銀行|郵局|戶政|監理|區公所|辦事|保險|護照|簽證|繳/,'doc'],[/生日|慶生|派對|party|婚禮|喜酒|訂婚|彌月|歡送/i,'gift'],[/電影|看片|影城|威秀|IMAX|秀泰|國賓/i,'film'],[/唱歌|KTV|好樂迪|錢櫃|演唱會|音樂|livehouse|演奏|聽團/i,'music'],[/看展|展覽|博物館|美術館|藝術|市集/,'art'],[/爬山|登山|健行|露營|步道|郊山/,'mount'],[/打球|籃球|羽球|網球|桌球|棒球|足球|健身|跑步|游泳|瑜珈|運動|騎車|單車|保齡球|攀岩|高爾夫/,'ball'],[/旅行|旅遊|出國|機場|飛機|出遊|度假|高鐵|火車|搭車/,'plane'],[/逛街|購物|百貨|outlet|買|好市多|IKEA/i,'bag'],[/咖啡|下午茶|喝茶|茶|cafe|甜點|蛋糕/i,'cup'],[/喝酒|酒吧|啤酒|調酒|居酒屋|bar|餐酒|小酌|續攤/i,'wine'],[/吃|飯|餐|火鍋|燒肉|烤肉|拉麵|壽司|牛排|吃到飽|尾牙|春酒|宵夜|麻辣|熱炒|小吃|披薩|漢堡|鍋|食|廳|館|dinner|lunch/i,'food']];
 function catIcon(e){if(e.icon&&P[e.icon])return e.icon;const t=(e.title||'')+' '+(e.note||'');for(const[r,n]of CAT)if(r.test(t))return n;const p=e.place||'';for(const[r,n]of CAT)if(r.test(p))return n;return e.kind==='personal'?'cal':'users'}
 const SK=[{k:'forest',n:'森林玻璃',d:1,b:'#0b2414',a:'#2fe04a'},{k:'violet',n:'午夜紫霧',d:1,b:'#1d1540',a:'#c4a6ff'},{k:'amber',n:'琥珀夜燈',d:1,b:'#2a1a0c',a:'#ffb547'},{k:'ice',n:'冰藍極光',d:1,b:'#0c1e2a',a:'#4fe3ff'},{k:'sage',n:'晨霧鼠尾草',d:0,b:'#dcebdc',a:'#1f8a45'},{k:'apricot',n:'奶茶杏桃',d:0,b:'#f6e2cf',a:'#d9653a'}];
 const WD='日一二三四五六';
@@ -243,6 +253,7 @@ const RG=/(?:(20\d{2})\s*[\/\-.年]\s*)?(\d{1,2})\s*[\/月]\s*(\d{1,2})\s*[日�
 function findRange(line){const m=line.match(RG);if(!m)return null;const t=new Date();t.setHours(0,0,0,0);const m1=+m[2],d1=+m[3],m2=m[4]?+m[4]:m1,d2=+m[5];
   if(m1<1||m1>12||m2<1||m2>12||d1<1||d1>31||d2<1||d2>31)return null;let y=m[1]?+m[1]:t.getFullYear();let a=new Date(y,m1-1,d1);if(!m[1]&&a<t){y++;a=new Date(y,m1-1,d1)}
   let b=new Date(y,m2-1,d2);if(b<a)b=new Date(y+1,m2-1,d2);if(b<=a)return null;return{a:ymd(a),b:ymd(b),raw:m[0]}}
+const ALLDAY=/一整天|整天|全天|整日|全日/g;
 const REPRE=/每(?:個|一)?(?:週|周|星期|禮拜)[一二三四五六日天]?|每(?:個|一)?月|每(?:一)?年/g;
 function parse(text){
   const r={title:'',date:'',time:'',people:'',place:'',placeUrl:'',endDate:'',repeat:''};
@@ -255,18 +266,20 @@ function parse(text){
     const t=findTime(s,(d&&d.night)||/晚|夜/.test(l));if(t&&!r.time&&(d||r.date)){r.time=t.t;s=s.replace(t.raw,' ').replace(/\s[-~～到至]\s*(?:\d{1,2}[:：]\d{2}|\d{3,4}|\d{1,2}\s*[點点]半?)/,' ')}
     if(d){const w=s.match(/(?:跟|和|與|找)\s*([^\s，,。]{1,24}?)(?=一起|吃|去|在|喝|看|唱|聚|打|$|[\s，,。])/);if(w&&!r.people){r.people=cleanPeople(w[1]);s=s.replace(w[0],' ')}
       const p=s.match(/在\s*([^\s，,。]{2,24}?)(?=看|吃|喝|唱|打|聚|玩|逛|碰面|見面|集合|$|[\s，,。])/);if(p&&!r.place){r.place=p[1];s=s.replace(p[0],' ')}
-      s=s.replace(/[（(]\s*(週|周|星期|禮拜)?[一二三四五六日天]\s*[)）]|[（(]\s*(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*[)）]/ig,' ').replace(/早上|上午|中午|下午|傍晚|晚上|今晚|明晚/g,' ').replace(REPRE,' ').replace(/[，,。:：\-~～\s]+/g,' ').trim();if(s&&!r.title)r.title=s;used.add(i)}});
+      s=s.replace(/[（(]\s*(週|周|星期|禮拜)?[一二三四五六日天]\s*[)）]|[（(]\s*(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*[)）]/ig,' ').replace(/早上|上午|中午|下午|傍晚|晚上|今晚|明晚/g,' ').replace(REPRE,' ').replace(ALLDAY,' ').replace(/[，,。:：\-~～\s]+/g,' ').trim();if(s&&!r.title)r.title=s;used.add(i)}});
   lines.forEach((l,i)=>{if(used.has(i)||findTime(l))return;if(!r.title)r.title=l.slice(0,30);else if(!r.place&&l.length<=20&&!/\d{3,}/.test(l))r.place=l});
   r.repeat=/每(?:個|一)?(?:週|周|星期|禮拜)/.test(text)?'weekly':/每(?:個|一)?月/.test(text)?'monthly':/每(?:一)?年/.test(text)?'yearly':'';
   if(r.repeat==='monthly'&&!r.date){const md=text.match(/每(?:個|一)?月\s*(\d{1,2})\s*[號號日]/);if(md){const t=new Date();t.setHours(0,0,0,0);let d=new Date(t.getFullYear(),t.getMonth(),+md[1]);if(d<t)d=new Date(t.getFullYear(),t.getMonth()+1,+md[1]);r.date=ymd(d)}}
-  if(r.title){r.title=r.title.replace(REPRE,' ').replace(/(^|\s)每(?:個|一)?(?=\s|$)/g,' ');if(r.repeat==='monthly')r.title=r.title.replace(/\d{1,2}\s*[號号日]/,' ');r.title=r.title.replace(/\s+/g,' ').trim()}
+  r.allDay=/一整天|整天|全天|整日|全日/.test(text)&&!r.time;
+  if(r.title){r.title=r.title.replace(REPRE,' ').replace(ALLDAY,' ').replace(/(^|\s)每(?:個|一)?(?=\s|$)/g,' ');if(r.repeat==='monthly')r.title=r.title.replace(/\d{1,2}\s*[號号日]/,' ');r.title=r.title.replace(/\s+/g,' ').trim()}
   r.kind=guessKind(r,text);return r}
-const PERSONAL=/看診|看醫生|回診|複診|健檢|健康檢查|檢查|體檢|牙醫|洗牙|醫院|診所|打針|疫苗|拿藥|繳費|繳稅|報稅|辦事|銀行|郵局|戶政|監理|區公所|剪頭髮|剪髮|理髮|美髮|燙髮|染髮|美甲|按摩|面試|考試|上課|搬家|修車|保養|驗車|簽約|開會|會議|出差|值班|加班|交件|截止|繳|預約/;
+const PERSONAL=/回(?:家|老家|娘家|婆家|南部|北部|中部|東部|鄉下|台北|臺北|新北|台中|臺中|台南|臺南|高雄|新竹|桃園|嘉義|彰化|宜蘭|花蓮|台東|臺東|屏東|基隆|苗栗|雲林|南投|澎湖|金門|馬祖)|看診|看醫生|回診|複診|健檢|健康檢查|檢查|體檢|牙醫|洗牙|醫院|診所|打針|疫苗|拿藥|繳費|繳稅|報稅|辦事|銀行|郵局|戶政|監理|區公所|剪頭髮|剪髮|理髮|美髮|燙髮|染髮|美甲|按摩|面試|考試|上課|搬家|修車|保養|驗車|簽約|開會|會議|出差|值班|加班|交件|截止|繳|預約/;
 function guessKind(r,text){return !r.people&&PERSONAL.test(text)?'personal':'social'}
 function cleanPeople(s){return s.replace(/(一起|們|们)$/,'').split(/[、,，和跟與\/\s]+/).filter(Boolean).join('、')}
 
 /* ---------- views ---------- */
-const sorted=()=>S.events.slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'99').localeCompare(b.time||'99'));
+const tk=e=>e.allDay?'00':(e.time||'99');const tm=e=>e.allDay?'整天':(e.time||'時間未定');
+const sorted=()=>S.events.slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||tk(a).localeCompare(tk(b)));
 const confirmed=()=>sorted().filter(e=>e.status!=='pending'&&okD(e.date));
 const pending=()=>sorted().filter(e=>e.status==='pending');
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
@@ -277,7 +290,7 @@ function occ(e,from,to){if(!okD(e.date))return[];const sp=spanOf(e);
   if(!REP[e.repeat])return(e.date<=to&&addD(e.date,sp)>=from)?[e.date]:[];
   const out=[],until=okD(e.until)?e.until:'9999-12-31',ex=new Set(e.exdates||[]);for(let k=0;k<2000;k++){const s=nthOcc(e,k);if(s>to||s>until)break;if(!ex.has(s)&&addD(s,sp)>=from)out.push(s)}return out}
 function inst(e,s){const sp=spanOf(e);return{...e,date:s,endDate:sp?addD(s,sp):''}}
-const byTime=(a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99');
+const byTime=(a,b)=>a.date.localeCompare(b.date)||tk(a).localeCompare(tk(b));
 function instances(from,to){const out=[];confirmed().forEach(e=>occ(e,from,to).forEach(s=>out.push(inst(e,s))));return out.sort(byTime)}
 function nextInst(e){const o=occ(e,todayS(),'9999-12-31');return o.length?inst(e,o[0]):null}
 function relI(e){const t=todayS(),end=e.endDate||e.date;if(e.endDate&&e.date<=t&&end>=t)return'進行中';return rel(e.date)}
@@ -287,7 +300,7 @@ function card(e,soft){const d=okD(e.date)?pd(e.date):null;const me=e.kind==='per
   return `<div class="card gl" data-open="${esc(e.id)}|${esc(e.status==='pending'?'':e.date||'')}">
   <div class="dt ${soft?'soft':me?'me':''}">${d?`<b>${d.getDate()}</b><span>${ed?`→ ${ed.getMonth()+1}/${ed.getDate()}`:`${d.getMonth()+1}月 週${WD[d.getDay()]}`}</span>`:`<b>?</b><span>待定</span>`}</div>
   <div class="info"><div class="ttl">${esc(e.title||'行程')}</div>
-  <div class="meta">${REP[e.repeat]?REP[e.repeat]+' · ':''}${me?'個人 · ':''}${ic('clock',14)}${esc(e.time||'時間未定')}${e.people?` · ${ic('users',14)}${esc(e.people)}`:''}</div>
+  <div class="meta">${REP[e.repeat]?REP[e.repeat]+' · ':''}${me?'個人 · ':''}${ic('clock',14)}${esc(tm(e))}${e.people?` · ${ic('users',14)}${esc(e.people)}`:''}</div>
   ${e.place?`<div>${u?`<a class="plk" href="${esc(u)}" target="_blank" rel="noopener">${ic('pin',14)}${esc(e.place)}</a>`:`<span class="meta">${ic('pin',14)}${esc(e.place)}</span>`}</div>`:''}</div>
   <div class="side">${d?`<span class="chip ${(n>=0&&n<=3)||rl==='進行中'?'hot':''}">${rl}</span>`:''}${e.photos&&e.photos[0]?`<img class="thumb" src="${blob(e.photos[0])}" alt="">`:`<span class="cico">${ic(catIcon(e),20)}</span>`}</div></div>`}
 function backupDue(){if(S.events.length<3)return 0;const lb=S.lastBackup||0;const d=lb?Math.floor((Date.now()-lb)/864e5):-1;return d===-1||d>=30?(d===-1?-1:d):0}
@@ -382,7 +395,7 @@ function openDetail(id,at){const e=S.events.find(x=>x.id===id);if(!e)return;cons
   const when=ee.status==='pending'?'還在喬：'+((ee.cands||[]).filter(okD).map(c=>c.slice(5).replace('-','/')).join('、')||'日期未定'):d?`${d.getFullYear()}/${dlabel(x.date)}${x.endDate?` – ${dlabel(x.endDate)}`:''} · ${relI(x)}`:'';sheet(`<div class="hd"><b class="row" style="gap:10px"><span class="cico">${ic(catIcon(ee),20)}</span>${esc(ee.title||'行程')}</b><button class="xb" data-x aria-label="關閉">${ic('x')}</button></div>
   <div class="meta" style="font-size:15px;margin-top:6px">${ic('cal',16)}${ee.kind==='personal'?'個人 · ':''}${when}</div>
   ${REP[ee.repeat]&&ee.status!=='pending'?`<div class="meta" style="font-size:15px;margin-top:4px">${ic('refresh',16)}${REP[ee.repeat]}重複${okD(ee.until)?`，到 ${ee.until.replace(/-/g,'/')}`:''}（從 ${ee.date.replace(/-/g,'/')} 開始）</div>`:''}
-  <div class="meta" style="font-size:15px;margin-top:4px">${ic('clock',16)}${esc(ee.time||'時間未定')}</div>
+  <div class="meta" style="font-size:15px;margin-top:4px">${ic('clock',16)}${esc(tm(ee))}</div>
   ${ee.people?`<div class="meta" style="font-size:15px;margin-top:4px">${ic('users',16)}${esc(ee.people)}</div>`:''}
   ${ee.place?`<div style="margin-top:4px">${u?`<a class="plk" style="font-size:15px" href="${esc(u)}" target="_blank" rel="noopener">${ic('pin',16)}${esc(ee.place)}（開 Google Maps）</a>`:`<span class="meta">${ic('pin',16)}${esc(ee.place)}</span>`}</div>`:''}
   ${ee.note?`<div class="gl" style="padding:10px 12px;margin-top:12px;white-space:pre-wrap;font-size:15px">${esc(ee.note)}</div>`:''}
@@ -421,8 +434,8 @@ function openYM(){let yy=S.ym[0];const nowD=new Date();const Y0=Math.min(yy,nowD
   L.querySelector('[data-today]').onclick=()=>{S.ym=[nowD.getFullYear(),nowD.getMonth()];S.sel=todayS();close();render()}}
 let F=null,dictOn=false,parseT;
 function openForm(id,date,src,opt){opt=opt||{};const e=id?S.events.find(x=>x.id===id):null;const b=e||src;
-  F=b?{id:e?e.id:null,copy:!!src,kind:b.kind||'social',status:src?'confirmed':(b.status||'confirmed'),title:b.title||'',date:e?(b.date||''):'',endDate:e?(b.endDate||''):'',repeat:e?(b.repeat||''):'',until:e?(b.until||''):'',icon:b.icon||'',time:b.time||'',cands:e?(b.cands||[]).slice():[],people:b.people||'',place:b.place||'',placeUrl:b.placeUrl||'',note:b.note||'',photos:e?(b.photos||[]).slice():[],files:[],touched:new Set(src?['title','people','place','placeUrl','note','time','kind']:[]),created:e?e.created:undefined}
-   :{id:null,kind:'social',status:'confirmed',title:'',date:date||'',endDate:'',repeat:'',until:'',icon:'',time:'',cands:[],people:'',place:'',placeUrl:'',note:'',photos:[],files:[],touched:new Set()};
+  F=b?{id:e?e.id:null,copy:!!src,kind:b.kind||'social',status:src?'confirmed':(b.status||'confirmed'),title:b.title||'',date:e?(b.date||''):'',endDate:e?(b.endDate||''):'',repeat:e?(b.repeat||''):'',until:e?(b.until||''):'',icon:b.icon||'',allDay:!!b.allDay,time:b.time||'',cands:e?(b.cands||[]).slice():[],people:b.people||'',place:b.place||'',placeUrl:b.placeUrl||'',note:b.note||'',photos:e?(b.photos||[]).slice():[],files:[],touched:new Set(src?['title','people','place','placeUrl','note','time','kind']:[]),created:e?e.created:undefined}
+   :{id:null,kind:'social',status:'confirmed',title:'',date:date||'',endDate:'',repeat:'',until:'',icon:'',allDay:false,time:'',cands:[],people:'',place:'',placeUrl:'',note:'',photos:[],files:[],touched:new Set()};
   if(opt.detach&&src){const sp=spanOf(src);F.copy=false;F.detach={id:src.id,date:opt.detach};F.date=opt.detach;F.endDate=sp?addD(opt.detach,sp):'';F.repeat='';F.until='';F.touched=new Set(['title','people','place','placeUrl','note','time','kind','date'])}
   const ppl=[...new Set(S.events.flatMap(x=>(x.people||'').split('、')).filter(Boolean))],plc=[...new Set(S.events.map(x=>x.place).filter(Boolean))];
   sheet(`<div class="hd"><b>${e?'編輯行程':F.detach?'只改這次':src?'複製行程':'新增行程'}</b><button class="xb" data-x aria-label="關閉">${ic('x')}</button></div>
@@ -450,19 +463,22 @@ function openForm(id,date,src,opt){opt=opt||{};const e=id?S.events.find(x=>x.id=
   const raw=$('#raw');if(raw){raw.oninput=()=>{clearTimeout(parseT);parseT=setTimeout(()=>applyParse(parse(raw.value)),200)};setTimeout(()=>raw.focus(),80)}
   const mic=$('#mic');if(mic)mic.onclick=toggleMic;
   $('#save').onclick=submit;drawWhen();drawPh();drawIcp()}
-const ICONS=['food','cup','wine','film','music','med','cut','work','doc','gift','mount','ball','plane','bag','art','users','cal'];
+const ICONS=['home','food','cup','wine','film','music','med','cut','work','doc','gift','mount','ball','plane','bag','art','users','cal'];
 function drawIcp(){const b=$('#icp');if(!b)return;b.innerHTML=`<button type="button" data-ic="" class="${F.icon?'':'on'}">自動</button>`+ICONS.map(k=>`<button type="button" data-ic="${k}" class="${F.icon===k?'on':''}" aria-label="${k}">${ic(k,20)}</button>`).join('');
   b.querySelectorAll('[data-ic]').forEach(x=>x.onclick=()=>{F.icon=x.dataset.ic;drawIcp()})}
 function drawKind(){$('#layer').querySelectorAll('[data-kd]').forEach(b=>b.classList.toggle('on',b.dataset.kd===F.kind))}
+function timeField(){return `<div class="lblr"><label class="lbl" for="f_time">時間</label><button type="button" class="adb ${F.allDay?'on':''}" id="adb">整天</button></div>${F.allDay?`<div class="adbox">整天</div>`:`<input type="time" id="f_time">`}`}
+function bindTime(){const t=$('#f_time');if(t){t.value=F.time||'';t.oninput=()=>{F.time=t.value;F.touched.add('time');if(F.time){F.allDay=false}drawNeed()}}
+  $('#adb').onclick=()=>{F.allDay=!F.allDay;F.touched.add('allDay');if(F.allDay)F.time='';drawWhen()}}
 function drawWhen(){drawKind();$('#layer').querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b.dataset.st===F.status));const w=$('#whenBox');
-  if(F.status==='confirmed'){w.innerHTML=`<div class="two"><div><label class="lbl" for="f_date">日期</label><input type="date" id="f_date"></div><div><label class="lbl" for="f_time">時間</label><input type="time" id="f_time"></div></div>
+  if(F.status==='confirmed'){w.innerHTML=`<div class="two"><div><label class="lbl" for="f_date">日期</label><input type="date" id="f_date"></div><div>${timeField()}</div></div>
     <div class="two"><div><label class="lbl" for="f_end">結束日期（跨天才填）</label><input type="date" id="f_end"></div><div ${F.detach?'hidden':''}><label class="lbl" for="f_rep">重複</label><select id="f_rep"><option value="">不重複</option><option value="weekly">每週</option><option value="monthly">每月</option><option value="yearly">每年</option></select></div></div><div id="untilBox"></div>`;
-    const d=$('#f_date'),t=$('#f_time'),en=$('#f_end'),rp=$('#f_rep');d.value=F.date;t.value=F.time;en.value=F.endDate||'';rp.value=F.repeat||'';
+    const d=$('#f_date'),en=$('#f_end'),rp=$('#f_rep');d.value=F.date;bindTime();en.value=F.endDate||'';rp.value=F.repeat||'';
     const ub=()=>{const u=$('#untilBox');u.innerHTML=F.repeat?`<label class="lbl" for="f_until">重複到（選填，不填就一直重複）</label><input type="date" id="f_until">`:'';const ui=$('#f_until');if(ui){ui.value=F.until||'';ui.oninput=()=>{F.until=ui.value}}};ub();
-    d.oninput=()=>{F.date=d.value;F.touched.add('date');$('#ferr').textContent='';drawWarn()};t.oninput=()=>{F.time=t.value;F.touched.add('time');drawNeed()};
+    d.oninput=()=>{F.date=d.value;F.touched.add('date');$('#ferr').textContent='';drawWarn()};
     en.oninput=()=>{F.endDate=en.value;F.touched.add('endDate');$('#ferr').textContent='';drawWarn()};rp.onchange=()=>{F.repeat=rp.value;F.touched.add('repeat');ub()}}
-  else{w.innerHTML=`<span class="lbl">候選日期</span><div id="cl"></div><div class="row" style="margin-top:6px"><button class="btn sm" id="addc">${ic('plus',15)}加一個候選日</button></div><div class="two" style="grid-template-columns:1fr"><div><label class="lbl" for="f_time">時間（選填）</label><input type="time" id="f_time"></div></div>`;
-    const t=$('#f_time');t.value=F.time;t.oninput=()=>{F.time=t.value;F.touched.add('time');drawNeed()};
+  else{w.innerHTML=`<span class="lbl">候選日期</span><div id="cl"></div><div class="row" style="margin-top:6px"><button class="btn sm" id="addc">${ic('plus',15)}加一個候選日</button></div><div class="two" style="grid-template-columns:1fr"><div>${timeField()}</div></div>`;
+    bindTime();
     const cl=$('#cl');const dc=()=>{if(!F.cands.length)F.cands=[''];cl.innerHTML=F.cands.map((c,i)=>`<div class="row" style="margin-bottom:6px"><input type="date" data-ci="${i}" value="${esc(c)}"><button class="xb" data-cr="${i}" aria-label="移除">${ic('x',16)}</button></div>`).join('');
       cl.querySelectorAll('[data-ci]').forEach(el=>el.oninput=()=>{F.cands[+el.dataset.ci]=el.value;F.touched.add('date');drawWarn()});cl.querySelectorAll('[data-cr]').forEach(el=>el.onclick=()=>{F.cands.splice(+el.dataset.cr,1);dc();drawWarn()})};dc();
     $('#addc').onclick=()=>{F.cands.push('');dc()}}
@@ -470,7 +486,7 @@ function drawWhen(){drawKind();$('#layer').querySelectorAll('[data-st]').forEach
 function drawNeed(){const box=$('#need');if(!box)return;const raw=$('#raw');const typed=!!(raw&&raw.value.trim())||!!F.id||!!F.copy||!!F.detach;
   const dateOk=F.status==='confirmed'?okD(F.date):F.cands.some(okD);
   const miss=[],opt=[];if(!dateOk&&F.status==='confirmed')miss.push(['date','日期','例如 12/18、下週五、明天']);
-  if(!F.title.trim())opt.push(['title','事項']);if(!F.time)opt.push(['time','時間']);if(!F.people.trim()&&F.kind!=='personal')opt.push(['people','對象']);if(!F.place.trim())opt.push(['place','地點']);
+  if(!F.title.trim())opt.push(['title','事項']);if(!F.time&&!F.allDay)opt.push(['time','時間']);if(!F.people.trim()&&F.kind!=='personal')opt.push(['people','對象']);if(!F.place.trim())opt.push(['place','地點']);
   document.querySelectorAll('#layer .need').forEach(el=>el.classList.remove('need'));
   if(!typed){box.innerHTML='';return}
   miss.forEach(([k])=>{const el=$('#f_'+k);if(el)el.classList.add('need')});
@@ -484,7 +500,7 @@ function drawWarn(){drawNeed();const ranges=F.status==='confirmed'?(okD(F.date)?
 function drawPh(){const b=$('#fph');if(!b)return;b.innerHTML=F.photos.map(p=>`<img src="${blob(p)}" alt="">`).join('')+F.files.map(f=>`<img src="${esc(f.u)}" alt="">`).join('')+`<label>${ic('photo',20)}加照片<input type="file" accept="image/*" multiple id="fpi"></label>`;
   $('#fpi').onchange=e=>{[...e.target.files].forEach(f=>F.files.push({f,u:URL.createObjectURL(f)}));drawPh()}}
 function applyParse(r,force){const set=(k,v)=>{if(v&&(force||!F.touched.has(k)))F[k]=v};
-  set('title',r.title);if(r.kind&&!F.touched.has('kind'))F.kind=r.kind;set('time',r.time);set('people',r.people);set('place',r.place);set('placeUrl',r.placeUrl);if(r.note)set('note',r.note);
+  set('title',r.title);if(!F.touched.has('allDay')&&!F.touched.has('time')){if(r.allDay){F.allDay=true;F.time=''}else if(r.time)F.allDay=false}if(r.kind&&!F.touched.has('kind'))F.kind=r.kind;set('time',r.time);set('people',r.people);set('place',r.place);set('placeUrl',r.placeUrl);if(r.note)set('note',r.note);
   if(r.endDate&&!F.touched.has('endDate'))F.endDate=r.endDate;if(r.repeat&&!F.touched.has('repeat'))F.repeat=r.repeat;
   if(r.cands&&r.cands.length>1&&(force||!F.touched.has('date'))){F.status='pending';F.cands=r.cands}
   else if(r.date&&(force||!F.touched.has('date'))){if(F.status==='pending')F.cands=[r.date,...F.cands.filter(c=>c&&c!==r.date)].slice(0,5);else F.date=r.date}
@@ -503,13 +519,13 @@ async function submit(){const btn=$('#save');const err=$('#ferr');
   if(!F.title.trim()&&!F.people.trim()&&!F.place.trim()){err.textContent='至少填一個事項、對象或地點';return}
   btn.disabled=true;let photos=F.photos.slice();
   if(F.files.length&&assets){btn.innerHTML='上傳照片中…';for(const x of F.files){try{photos.push((await assets.upload(await compress(x.f))).id)}catch(e){toast('有照片上傳失敗')}}}
-  const ev={id:F.id||newId(),kind:F.kind==='personal'?'personal':'social',status:F.status,title:F.title.trim()||'行程',date:F.status==='confirmed'?F.date:'',endDate:F.status==='confirmed'&&okD(F.endDate)&&F.endDate>F.date?F.endDate:'',repeat:F.status==='confirmed'&&REP[F.repeat]?F.repeat:'',until:F.status==='confirmed'&&REP[F.repeat]&&okD(F.until)?F.until:'',icon:ICONS.includes(F.icon)?F.icon:'',time:F.time,cands:F.status==='pending'?[...new Set(cands)].sort():[],people:F.people.trim(),place:F.place.trim(),placeUrl:/^https:\/\//.test(F.placeUrl.trim())?F.placeUrl.trim():'',note:F.note.trim(),photos,created:F.created||Date.now()};
+  const ev={id:F.id||newId(),kind:F.kind==='personal'?'personal':'social',status:F.status,title:F.title.trim()||'行程',date:F.status==='confirmed'?F.date:'',endDate:F.status==='confirmed'&&okD(F.endDate)&&F.endDate>F.date?F.endDate:'',repeat:F.status==='confirmed'&&REP[F.repeat]?F.repeat:'',until:F.status==='confirmed'&&REP[F.repeat]&&okD(F.until)?F.until:'',icon:ICONS.includes(F.icon)?F.icon:'',allDay:!!F.allDay,time:F.allDay?'':F.time,cands:F.status==='pending'?[...new Set(cands)].sort():[],people:F.people.trim(),place:F.place.trim(),placeUrl:/^https:\/\//.test(F.placeUrl.trim())?F.placeUrl.trim():'',note:F.note.trim(),photos,created:F.created||Date.now()};
   try{await saveEv(ev);if(F.detach){const se=S.events.find(x=>x.id===F.detach.id);if(se)await saveEv({...se,exdates:[...new Set([...(se.exdates||[]),F.detach.date])]})}F.files.forEach(x=>URL.revokeObjectURL(x.u));close();blockUntil=Date.now()+350;toast(F.id?'已更新':F.detach?'已修改這一次':F.copy?'已複製':'已存好');if(ev.status==='confirmed'&&!F.id){const d=pd(ev.date);S.ym=[d.getFullYear(),d.getMonth()];S.sel=ev.date}}
   catch(e){btn.disabled=false;btn.innerHTML=ic('check',18)+'存起來';err.textContent=e&&e.code==='quota_exceeded'?'空間已滿，請刪掉一些舊資料':'沒有存成功，請再試一次'}}
 
 /* ---------- export ---------- */
 async function exportCsv(){const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['日期','結束日期','時間','重複','重複到','類別','事項','對象','地點','地點連結','狀態','候選日期','備註','照片數']].concat(sorted().map(e=>[e.date,e.endDate||'',e.time,REP[e.repeat]||'',e.until||'',e.kind==='personal'?'個人':'聚會',e.title,e.people,e.place,e.placeUrl,e.status==='pending'?'還在喬':'已確定',(e.cands||[]).join(' / '),e.note,(e.photos||[]).length]));
+  const rows=[['日期','結束日期','時間','重複','重複到','類別','事項','對象','地點','地點連結','狀態','候選日期','備註','照片數']].concat(sorted().map(e=>[e.date,e.endDate||'',e.allDay?'整天':e.time,REP[e.repeat]||'',e.until||'',e.kind==='personal'?'個人':'聚會',e.title,e.people,e.place,e.placeUrl,e.status==='pending'?'還在喬':'已確定',(e.cands||[]).join(' / '),e.note,(e.photos||[]).length]));
   const csv='﻿'+rows.map(r=>r.map(c).join(',')).join('\r\n');
   try{await saveFile(`行程_${todayS()}.csv`,csv,'text/csv')}catch(e){toast('匯出失敗')}}
 const b2d=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
